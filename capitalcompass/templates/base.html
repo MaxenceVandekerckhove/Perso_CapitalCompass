@@ -13,7 +13,7 @@
     ("dashboard", "Dashboard", None),
     ("objectifs", "Objectifs", None),
     ("strategie", "Stratégie", None),
-    ("depenses", "Dépenses", None),
+    ("depenses", "Dépenses", "/depenses"),
     ("revenus", "Revenus", "/revenus"),
     ("epargne", "Épargne", None),
     ("livrets", "Livrets", None),
@@ -38,5 +38,6 @@
         {% block contenu %}{% endblock %}
     </main>
 </div>
+{% block scripts %}{% endblock %}
 </body>
 </html>

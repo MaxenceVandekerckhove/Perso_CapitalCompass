@@ -18,3 +18,9 @@ templates.env.filters["euro"] = euro
 
 def url_avec_erreur(url: str, message: str) -> str:
     return f"{url}?{urlencode({'erreur': message})}"
+
+def pourcent(valeur: float) -> str:
+    return f"{valeur:.1f}".replace(".", ",") + "\u00a0%"
+
+
+templates.env.filters["pourcent"] = pourcent
