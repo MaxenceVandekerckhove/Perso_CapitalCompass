@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from capitalcompass.database import Base, SessionLocal, engine
 import capitalcompass.models  # noqa: F401
-from capitalcompass.routes import categories, depenses, revenus
+from capitalcompass.routes import categories, depenses, epargne, revenus
 from capitalcompass.services.categorie_service import CategorieService
 
 DOSSIER_STATIC = Path(__file__).resolve().parent / "capitalcompass" / "static"
@@ -20,6 +20,7 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory=DOSSIER_STATIC), name="static")
 app.include_router(revenus.router)
 app.include_router(depenses.router)
+app.include_router(epargne.router)
 app.include_router(categories.router)
 
 

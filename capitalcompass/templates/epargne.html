@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% set page_active = "epargne" %}
+{% block titre %}Épargne · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Épargne</h1>
+    <p>Capital disponible à l'investissement : tes revenus moins tes dépenses.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+{% set deficit = synthese.epargne.mensuel < 0 %}
+{% if deficit %}
+<div class="alerte">Tes dépenses dépassent tes revenus de {{ (-synthese.epargne.mensuel)|euro }} par mois : aucune épargne n'est disponible.</div>
+{% endif %}
+
+{% set cartes = [("Par mois", "mensuel"), ("Par an", "annuel"), ("Sur 5 ans", "5_ans"), ("Sur 10 ans", "10_ans")] %}
+<section class="totaux">
+    {% for libelle, cle in cartes %}
+    {% set principal = loop.first %}
+    <div class="total {{ 'principal' if principal }} {{ 'danger' if principal and deficit }}">
+        <div class="libelle">{{ libelle }}</div>
+        <div class="valeur {{ 'negatif' if synthese.epargne[cle] < 0 and not principal }}">{{ synthese.epargne[cle]|euro }}</div>
+        {% if synthese.marge.mensuel > 0 %}
+        <div class="sous-valeur {{ 'negatif' if synthese.epargne_marge_haute[cle] < 0 and not principal }}">Marge haute : {{ synthese.epargne_marge_haute[cle]|euro }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</section>
+
+<div class="ligne-marge">
+    <details>
+        <summary>
+            Marge de dépense : <strong>{{ synthese.marge.mensuel|euro }}</strong> par mois
+            {% if synthese.marge.mensuel > 0 %}
+                {% if synthese.marge_couverte %}
+                · <span class="ok">Marge couverte</span>
+                {% else %}
+                · <span class="ko">Marge non couverte</span>
+                {% endif %}
+            {% endif %}
+            <span class="modifier">Modifier</span>
+        </summary>
+        <form class="formulaire-marge" method="post" action="/epargne/marge">
+            <div class="champ">
+                <label for="marge">Marge mensuelle (€)</label>
+                <input id="marge" type="number" name="marge_mensuelle" value="{{ synthese.marge.mensuel }}" step="0.01" min="0" required>
+            </div>
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+    </details>
+</div>
+<section class="carte">
+    <h2>Synthèse</h2>
+    {% set lignes = [
+        ("Revenus", synthese.revenus, ""),
+        ("Dépenses", synthese.depenses, ""),
+        ("Marge de dépense", synthese.marge, ""),
+        ("Épargne réelle", synthese.epargne, "total-ligne"),
+        ("Épargne, marge haute", synthese.epargne_marge_haute, ""),
+    ] %}
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th class="montant">Par mois</th>
+                <th class="montant">Par an</th>
+                <th class="montant">Sur 5 ans</th>
+                <th class="montant">Sur 10 ans</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for nom, valeurs, style in lignes %}
+            <tr class="{{ style }}">
+                <td class="titre">{{ nom }}</td>
+                <td class="montant {{ 'negatif' if valeurs.mensuel < 0 }}" data-label="Par mois">{{ valeurs.mensuel|euro }}</td>
+                <td class="montant {{ 'negatif' if valeurs.annuel < 0 }}" data-label="Par an">{{ valeurs.annuel|euro }}</td>
+                <td class="montant {{ 'negatif' if valeurs['5_ans'] < 0 }}" data-label="Sur 5 ans">{{ valeurs["5_ans"]|euro }}</td>
+                <td class="montant {{ 'negatif' if valeurs['10_ans'] < 0 }}" data-label="Sur 10 ans">{{ valeurs["10_ans"]|euro }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="legende">Marge haute : dépenses majorées de la marge de dépense, soit l'épargne la plus faible envisagée. Les projections à 5 et 10 ans reposent sur les montants actuels, supposés constants.</p>
+</section>
+
+<section class="carte">
+    <h2>Utilisation des revenus</h2>
+    {% if synthese.taux_epargne is not none %}
+    <p class="taux">Taux d'épargne : <strong class="{{ 'negatif' if synthese.taux_epargne < 0 }}">{{ synthese.taux_epargne|pourcent }}</strong> de tes revenus mensuels</p>
+
+    <div class="segments">
+        <span style="width: {{ '%.2f'|format([synthese.part_depenses, 100]|min) }}%; background: #f59e0b"
+              title="Dépenses : {{ synthese.part_depenses|pourcent }}"></span>
+        <span style="width: {{ '%.2f'|format([synthese.taux_epargne, 0]|max) }}%; background: #059669"
+              title="Épargne : {{ synthese.taux_epargne|pourcent }}"></span>
+    </div>
+
+    <div class="repartition-grille">
+        <div class="tuile" style="--couleur: #f59e0b">
+            <div class="tuile-nom"><span class="point"></span>Dépenses</div>
+            <div class="tuile-montant">{{ synthese.depenses.mensuel|euro }} <small>par mois</small></div>
+            <div class="tuile-annuel">{{ synthese.depenses.annuel|euro }} par an</div>
+            <div class="tuile-pied">
+                <div class="barre"><span style="width: {{ '%.1f'|format([synthese.part_depenses, 100]|min) }}%"></span></div>
+                <span class="part-valeur">{{ synthese.part_depenses|pourcent }}</span>
+            </div>
+        </div>
+        <div class="tuile" style="--couleur: #059669">
+            <div class="tuile-nom"><span class="point"></span>Épargne</div>
+            <div class="tuile-montant">{{ synthese.epargne.mensuel|euro }} <small>par mois</small></div>
+            <div class="tuile-annuel">{{ synthese.epargne.annuel|euro }} par an</div>
+            <div class="tuile-pied">
+                <div class="barre"><span style="width: {{ '%.1f'|format([synthese.taux_epargne, 0]|max) }}%"></span></div>
+                <span class="part-valeur">{{ synthese.taux_epargne|pourcent }}</span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="vide">Saisis d'abord tes revenus dans l'onglet Revenus pour voir leur utilisation.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -201,6 +201,40 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(
 .tuile .barre { background: #fff; }
 .tuile .barre span { background: var(--couleur); }
 
+/* ===== Épargne ===== */
+.total.principal.danger { background: var(--danger); }
+.total .sous-valeur { margin-top: 2px; font-size: 0.85rem; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.total .valeur + .sous-valeur { margin-top: 8px; }
+.total.principal .sous-valeur { color: rgba(255, 255, 255, 0.9); }
+
+.taux { margin: 0 0 12px; color: var(--texte-doux); }
+.taux strong { font-size: 1.25rem; color: var(--accent-texte); }
+td.montant.negatif, .valeur.negatif, .sous-valeur.negatif, .taux strong.negatif { color: var(--danger); }
+
+tr.total-ligne { background: var(--accent-clair); }
+tr.total-ligne td { font-weight: 700; color: var(--accent-texte); }
+
+.ligne-marge { margin: -8px 0 24px; font-size: 0.9rem; color: var(--texte-doux); }
+.ligne-marge summary { cursor: pointer; list-style: none; }
+.ligne-marge summary::-webkit-details-marker { display: none; }
+.ligne-marge .ok { color: var(--accent-texte); font-weight: 600; }
+.ligne-marge .ko { color: var(--danger); font-weight: 600; }
+.ligne-marge .modifier { margin-left: 8px; color: var(--accent); font-weight: 600; }
+.ligne-marge .modifier:hover { text-decoration: underline; }
+
+.formulaire-marge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px;
+    background: var(--carte);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
+}
+.formulaire-marge input { width: 180px; }
+
 /* ===== Page des catégories ===== */
 .ligne-categorie {
     display: flex;
@@ -219,7 +253,6 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(
 /* ===== Mobile : menu en bas, tableaux en cartes ===== */
 @media (max-width: 768px) {
     .app { flex-direction: column; }
-    .graphique { width: 100%; max-width: 320px; margin: 0 auto; }
 
     .menu {
         position: fixed;
@@ -265,4 +298,6 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(
     td.titre::before, td.actions::before { content: none; }
     td.actions { justify-content: flex-end; gap: 8px; padding-top: 8px; }
     .ligne-categorie { flex-wrap: wrap; }
+    .graphique { width: 100%; max-width: 320px; margin: 0 auto; }
+    tr.total-ligne { padding: 12px; border-radius: 12px; border-bottom: none; }
 }
