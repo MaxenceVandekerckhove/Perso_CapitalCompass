@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set page_active = "revenus" %}
+{% block titre %}Modifier un revenu · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier un revenu</h1>
+    <p>{{ revenu.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire colonne" method="post" action="/revenus/{{ revenu.id }}/modifier">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" value="{{ revenu.designation }}" required>
+        </div>
+        <div class="champ">
+            <label for="categorie">Catégorie</label>
+            <select id="categorie" name="categorie_id" required>
+                {% for categorie in categories %}
+                <option value="{{ categorie.id }}" {% if categorie.id == revenu.categorie_id %}selected{% endif %}>{{ categorie.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="champ">
+            <label for="montant">Montant (€)</label>
+            <input id="montant" type="number" name="montant" value="{{ revenu.montant }}" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="periodicite">Période</label>
+            <select id="periodicite" name="periodicite">
+                {% for cle, libelle in periodicites.items() %}
+                <option value="{{ cle }}" {% if cle == revenu.periodicite %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <p id="apercu" class="apercu"></p>
+        <div class="boutons">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/revenus">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <title>{% block titre %}Capital Compass{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/apercu.js" defer></script>
+</head>
+<body>
+{% set onglets = [
+    ("dashboard", "Dashboard", None),
+    ("objectifs", "Objectifs", None),
+    ("strategie", "Stratégie", None),
+    ("depenses", "Dépenses", None),
+    ("revenus", "Revenus", "/revenus"),
+    ("epargne", "Épargne", None),
+    ("livrets", "Livrets", None),
+    ("assurance_vie", "Assurance vie", None),
+    ("pea", "PEA", None),
+    ("crypto", "Cryptomonnaies", None),
+] %}
+<div class="app">
+    <nav class="menu">
+        <div class="marque">🧭 Capital Compass</div>
+        <div class="liens">
+            {% for cle, nom, lien in onglets %}
+                {% if lien %}
+                <a href="{{ lien }}" class="nav-item {{ 'actif' if page_active == cle }}">{{ nom }}</a>
+                {% else %}
+                <span class="nav-item desactive">{{ nom }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </nav>
+    <main class="contenu">
+        {% block contenu %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

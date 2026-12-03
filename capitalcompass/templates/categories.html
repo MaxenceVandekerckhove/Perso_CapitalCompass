@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set page_active = "categories" %}
+{% block titre %}Catégories · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Catégories</h1>
+    <p>Les choix proposés dans les listes déroulantes des revenus et des dépenses.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+{% for groupe in groupes %}
+<section class="carte">
+    <h2>{{ groupe.titre }}</h2>
+
+    {% for categorie in groupe.categories %}
+    <div class="ligne-categorie">
+        <form class="renommer" method="post" action="/categories/{{ categorie.id }}/renommer">
+            <input type="text" name="nom" value="{{ categorie.nom }}" aria-label="Nom de la catégorie" required>
+            <button type="submit" class="btn btn-secondaire btn-petit">Renommer</button>
+        </form>
+        <form method="post" action="/categories/{{ categorie.id }}/supprimer"
+              onsubmit="return confirm('Supprimer cette catégorie ?');">
+            <button type="submit" class="btn btn-danger btn-petit"
+                    {% if categorie.est_utilisee %}disabled title="Catégorie utilisée, impossible de la supprimer"{% endif %}>
+                Supprimer
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <p class="vide">Aucune catégorie pour le moment.</p>
+    {% endfor %}
+
+    <form class="ajout-categorie" method="post" action="/categories">
+        <input type="hidden" name="type_categorie" value="{{ groupe.type }}">
+        <input type="text" name="nom" placeholder="Nouvelle catégorie" aria-label="Nouvelle catégorie" required>
+        <button type="submit" class="btn">Ajouter</button>
+    </form>
+</section>
+{% endfor %}
+
+<p><a class="lien" href="/revenus">← Retour aux revenus</a></p>
+{% endblock %}
