@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set page_active = "livrets" %}
+{% block titre %}Modifier un livret · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier un livret</h1>
+    <p>{{ livret.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire colonne" method="post" action="/livrets/{{ livret.id }}/modifier">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" value="{{ livret.designation }}" required>
+        </div>
+        <div class="champ">
+            <label for="investi">Montant investi (€)</label>
+            <input id="investi" type="number" name="montant_investi" value="{{ livret.montant_investi }}" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="total">Montant total (€)</label>
+            <input id="total" type="number" name="montant_actuel" value="{{ livret.montant_actuel }}" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="maximum">Montant maximum (€)</label>
+            <input id="maximum" type="number" name="montant_maximum" value="{{ livret.montant_maximum }}" step="0.01" min="0.01" required>
+        </div>
+        <div class="champ">
+            <label for="taux">Taux annuel (%)</label>
+            <input id="taux" type="number" name="taux" value="{{ livret.taux }}" step="0.01" min="0" required>
+        </div>
+        <div class="boutons">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/livrets">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

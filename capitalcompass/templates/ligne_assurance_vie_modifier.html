@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set page_active = "assurance_vie" %}
+{% block titre %}Modifier une ligne · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier une ligne</h1>
+    <p>{{ ligne.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire colonne" method="post" action="/assurance-vie/lignes/{{ ligne.id }}/modifier">
+        <div class="champ">
+            <label for="contrat">Contrat</label>
+            <select id="contrat" name="contrat_id" required>
+                {% for contrat in contrats %}
+                <option value="{{ contrat.id }}" {% if contrat.id == ligne.contrat_id %}selected{% endif %}>{{ contrat.designation }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" value="{{ ligne.designation }}" required>
+        </div>
+        <div class="champ">
+            <label for="type">Type de support</label>
+            <select id="type" name="type_support" required>
+                {% for cle, libelle in types_support.items() %}
+                <option value="{{ cle }}" {% if cle == ligne.type_support %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="champ">
+            <label for="investi">Montant investi (€)</label>
+            <input id="investi" type="number" name="montant_investi" value="{{ ligne.montant_investi }}" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="actuel">Montant actuel (€)</label>
+            <input id="actuel" type="number" name="montant_actuel" value="{{ ligne.montant_actuel }}" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="taux">Taux annuel (%, facultatif)</label>
+            <input id="taux" type="number" name="taux" value="{{ ligne.taux if ligne.taux is not none else '' }}" step="0.01" min="0">
+        </div>
+        <div class="boutons">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/assurance-vie">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

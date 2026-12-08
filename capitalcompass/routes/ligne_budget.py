@@ -9,11 +9,7 @@ from capitalcompass.models.ligne_budget import PERIODICITES
 from capitalcompass.services.categorie_service import CategorieService
 from capitalcompass.services.ligne_budget_service import LigneBudgetService
 from capitalcompass.templating import templates, url_avec_erreur
-
-PALETTE = [
-    "#059669", "#0ea5e9", "#6366f1", "#f59e0b", "#ec4899",
-    "#14b8a6", "#8b5cf6", "#f97316", "#84cc16", "#64748b",
-]
+from capitalcompass.couleurs import PALETTE
 
 @dataclass
 class Rubrique:

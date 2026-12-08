@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set page_active = "assurance_vie" %}
+{% block titre %}Modifier un contrat · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier un contrat</h1>
+    <p>{{ contrat.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire colonne" method="post" action="/assurance-vie/contrats/{{ contrat.id }}/modifier">
+        <div class="champ">
+            <label for="designation">Nom du contrat</label>
+            <input id="designation" type="text" name="designation" value="{{ contrat.designation }}" required>
+        </div>
+        <div class="champ">
+            <label for="ouverture">Date d'ouverture</label>
+            <input id="ouverture" type="date" name="date_ouverture" value="{{ contrat.date_ouverture.isoformat() if contrat.date_ouverture else '' }}">
+        </div>
+        <div class="boutons">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/assurance-vie">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

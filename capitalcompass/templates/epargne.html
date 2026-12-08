@@ -58,7 +58,7 @@
         ("Dépenses", synthese.depenses, ""),
         ("Marge de dépense", synthese.marge, ""),
         ("Épargne réelle", synthese.epargne, "total-ligne"),
-        ("Épargne, marge haute", synthese.epargne_marge_haute, ""),
+        ("Épargne marge haute", synthese.epargne_marge_haute, ""),
     ] %}
     <table>
         <thead>
@@ -68,7 +68,7 @@
                 <th class="montant">Par an</th>
                 <th class="montant">Sur 5 ans</th>
                 <th class="montant">Sur 10 ans</th>
-            </tr>
+            </tr>;
         </thead>
         <tbody>
             {% for nom, valeurs, style in lignes %}
@@ -82,7 +82,7 @@
             {% endfor %}
         </tbody>
     </table>
-    <p class="legende">Marge haute : dépenses majorées de la marge de dépense, soit l'épargne la plus faible envisagée. Les projections à 5 et 10 ans reposent sur les montants actuels, supposés constants.</p>
+    <p class="legende">Marge haute : dépenses majorées de la marge de dépense. Projections à montants constants.</p>
 </section>
 
 <section class="carte">

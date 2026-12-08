@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% set page_active = "livrets" %}
+{% block titre %}Livrets · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Livrets</h1>
+    <p>Suivi de tes livrets d'épargne : montants, rendements et taux de complétion.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="totaux">
+    <div class="total principal">
+        <div class="libelle">Montant total</div>
+        <div class="valeur">{{ totaux.actuel|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Montant investi</div>
+        <div class="valeur">{{ totaux.investi|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Bénéfices</div>
+        <div class="valeur {{ 'negatif' if totaux.benefices < 0 else ('positif' if totaux.benefices > 0 else '') }}">{{ totaux.benefices|euro }}</div>
+        <div class="sous-valeur">{{ totaux.benefices_pct|pourcent }} du montant investi</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Rendement estimé</div>
+        <div class="valeur">{{ totaux.rendement_estime|euro }}</div>
+        <div class="sous-valeur">Sur 12 mois, au taux actuel</div>
+    </div>
+</section>
+
+<section class="carte">
+    <h2>Mes livrets</h2>
+    {% if livrets %}
+    <div class="table-defilante">
+    <table>
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th class="montant">Investi</th>
+                <th class="montant">Total</th>
+                <th class="montant">Maximum</th>
+                <th>Complétion</th>
+                <th class="montant">Taux</th>
+                <th class="montant">Bénéfices</th>
+                <th class="montant">Rendement estimé</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livret in livrets %}
+            <tr>
+                <td class="titre" data-label="Désignation">{{ livret.designation }}</td>
+                <td class="montant" data-label="Investi">{{ livret.montant_investi|euro }}</td>
+                <td class="montant" data-label="Total">{{ livret.montant_actuel|euro }}</td>
+                <td class="montant" data-label="Maximum">{{ livret.montant_maximum|euro }}</td>
+                <td data-label="Complétion">
+                    <div>
+                        <div class="completion">
+                            <div class="barre"><span style="width: {{ '%.1f'|format([livret.taux_completion, 100]|min) }}%"></span></div>
+                            <span class="part-valeur">{{ livret.taux_completion|pourcent }}</span>
+                        </div>
+                        <span class="reste">Reste {{ livret.reste_a_investir|euro }}</span>
+                    </div>
+                </td>
+                <td class="montant" data-label="Taux">{{ livret.taux|pourcent(2) }}</td>
+                <td class="montant {{ 'negatif' if livret.benefices < 0 else ('positif' if livret.benefices > 0 else '') }}" data-label="Bénéfices">{{ livret.benefices|euro }} <small>({{ livret.benefices_pct|pourcent }})</small></td>
+                <td class="montant" data-label="Rendement estimé">{{ livret.rendement_estime|euro }}</td>
+                <td class="actions">
+                    <a class="btn btn-secondaire btn-petit" href="/livrets/{{ livret.id }}/modifier">Modifier</a>
+                    <form method="post" action="/livrets/{{ livret.id }}/supprimer"
+                          onsubmit="return confirm('Supprimer ce livret ?');">
+                        <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="legende">Bénéfices : montant total moins montant investi. Rendement estimé : intérêts sur 12 mois, au taux actuel.</p>
+    {% else %}
+    <p class="vide">Aucun livret pour le moment. Ajoute le premier ci-dessous.</p>
+    {% endif %}
+</section>
+
+{% if livrets %}
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Graphiques</h2>
+        <button type="button" id="bouton-graphiques" class="btn btn-secondaire btn-petit" aria-expanded="false">Afficher les graphiques</button>
+    </div>
+    <div id="zone-graphiques" class="graphiques-duo" hidden>
+        <div>
+            <h3>Bénéfices par livret</h3>
+            <div class="graphique-barres"><canvas id="canevas-rendement"></canvas></div>
+        </div>
+        <div>
+            <h3>Taux de complétion</h3>
+            <div id="bloc-completion" class="graphique-barres"><canvas id="canevas-completion"></canvas></div>
+        </div>
+    </div>
+    <script id="donnees-livrets" type="application/json">{{ graphiques|tojson }}</script>
+</section>
+{% endif %}
+
+<section class="carte">
+    <h2>Ajouter un livret</h2>
+    <form class="formulaire cinq" method="post" action="/livrets">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" placeholder="Livret A" required>
+        </div>
+        <div class="champ">
+            <label for="investi">Montant investi (€)</label>
+            <input id="investi" type="number" name="montant_investi" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="total">Montant total (€)</label>
+            <input id="total" type="number" name="montant_actuel" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="maximum">Montant maximum (€)</label>
+            <input id="maximum" type="number" name="montant_maximum" step="0.01" min="0.01" required>
+        </div>
+        <div class="champ">
+            <label for="taux">Taux annuel (%)</label>
+            <input id="taux" type="number" name="taux" step="0.01" min="0" required>
+        </div>
+        <button type="submit" class="btn">Ajouter</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/chart.umd.js"></script>
+<script src="/static/graphiques_livrets.js"></script>
+{% endblock %}

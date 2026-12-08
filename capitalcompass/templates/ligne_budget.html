@@ -70,7 +70,7 @@
             {% endfor %}
         </tbody>
     </table>
-    <p class="legende">Les montants en vert correspondent aux valeurs saisies ; les autres sont calculés automatiquement à partir de la période choisie. La colonne Part indique la proportion de chaque ligne dans le total mensuel.</p>
+    <p class="legende">En vert : montant saisi.{% if rubrique.seuil_annuel_eleve %} En rouge : montant annuel supérieur à {{ rubrique.seuil_annuel_eleve|euro }}.{% endif %}</p>
     {% else %}
     <p class="vide">{{ rubrique.texte_vide }}</p>
     {% endif %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% set page_active = "assurance_vie" %}
+{% block titre %}Assurance vie · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Assurance vie</h1>
+    <p>Suivi de tes contrats d'assurance vie et de leurs supports.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="totaux">
+    <div class="total principal">
+        <div class="libelle">Montant total</div>
+        <div class="valeur">{{ totaux.actuel|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Montant investi</div>
+        <div class="valeur">{{ totaux.investi|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Bénéfices</div>
+        <div class="valeur {{ 'negatif' if totaux.benefices < 0 else ('positif' if totaux.benefices > 0 else '') }}">{{ totaux.benefices|euro }}</div>
+        <div class="sous-valeur">{{ totaux.benefices_pct|pourcent }} du montant investi</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Rendement estimé</div>
+        <div class="valeur">{{ totaux.rendement_estime|euro }}</div>
+        <div class="sous-valeur">Sur 12 mois, lignes avec un taux</div>
+    </div>
+</section>
+
+{% for contrat in contrats %}
+<section class="carte">
+    <div class="carte-entete">
+        <div>
+            <h2>{{ contrat.designation }}</h2>
+            <p class="infos-contrat">
+                {% if contrat.date_ouverture %}
+                Ouvert le {{ contrat.date_ouverture|date_fr }} · {{ contrat.anciennete_mois|anciennete }} · 8 ans le {{ contrat.date_huit_ans|date_fr }}
+                {% if contrat.huit_ans_atteints %}<span class="pastille">8 ans atteints</span>{% endif %}
+                {% else %}
+                Date d'ouverture non renseignée
+                {% endif %}
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondaire btn-petit" href="/assurance-vie/contrats/{{ contrat.id }}/modifier">Modifier</a>
+            <form method="post" action="/assurance-vie/contrats/{{ contrat.id }}/supprimer"
+                  onsubmit="return confirm('Supprimer ce contrat ?');">
+                <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="resume-contrat">
+        Total <strong>{{ contrat.montant_actuel|euro }}</strong> · Investi {{ contrat.montant_investi|euro }} ·
+        Bénéfices <strong class="{{ 'negatif' if contrat.benefices < 0 else ('positif' if contrat.benefices > 0 else '') }}">{{ contrat.benefices|euro }}</strong> ({{ contrat.benefices_pct|pourcent }})
+    </p>
+
+    {% if contrat.lignes %}
+    <div class="table-defilante">
+    <table>
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th>Type</th>
+                <th class="montant">Investi</th>
+                <th class="montant">Actuel</th>
+                <th class="montant">Taux</th>
+                <th class="montant">Bénéfices</th>
+                <th class="montant">Rendement estimé</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in contrat.lignes|sort(attribute="montant_actuel", reverse=true) %}
+            <tr>
+                <td class="titre" data-label="Désignation">{{ ligne.designation }}</td>
+                <td data-label="Type"><span class="pastille">{{ ligne.type_libelle }}</span></td>
+                <td class="montant" data-label="Investi">{{ ligne.montant_investi|euro }}</td>
+                <td class="montant" data-label="Actuel">{{ ligne.montant_actuel|euro }}</td>
+                <td class="montant" data-label="Taux">{{ ligne.taux|pourcent(2) }}</td>
+                <td class="montant {{ 'negatif' if ligne.benefices < 0 else ('positif' if ligne.benefices > 0 else '') }}" data-label="Bénéfices">{{ ligne.benefices|euro }} <small>({{ ligne.benefices_pct|pourcent }})</small></td>
+                <td class="montant" data-label="Rendement estimé">{{ ligne.rendement_estime|euro }}</td>
+                <td class="actions">
+                    <a class="btn btn-secondaire btn-petit" href="/assurance-vie/lignes/{{ ligne.id }}/modifier">Modifier</a>
+                    <form method="post" action="/assurance-vie/lignes/{{ ligne.id }}/supprimer"
+                          onsubmit="return confirm('Supprimer cette ligne ?');">
+                        <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="vide">Aucune ligne dans ce contrat.</p>
+    {% endif %}
+</section>
+{% else %}
+<section class="carte">
+    <p class="vide">Aucun contrat pour le moment. Crée le premier ci-dessous.</p>
+</section>
+{% endfor %}
+
+{% if graphiques.lignes %}
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Graphiques</h2>
+        <button type="button" id="bouton-graphiques" class="btn btn-secondaire btn-petit" aria-expanded="false">Afficher les graphiques</button>
+    </div>
+    <div id="zone-graphiques" class="graphiques-duo" hidden>
+        <div>
+            <h3>Répartition par type de support</h3>
+            <div class="graphique-barres"><canvas id="canevas-types"></canvas></div>
+        </div>
+        <div>
+            <h3>Bénéfices par ligne</h3>
+            <div class="graphique-barres"><canvas id="canevas-benefices"></canvas></div>
+        </div>
+    </div>
+    <script id="donnees-assurance-vie" type="application/json">{{ graphiques|tojson }}</script>
+</section>
+{% endif %}
+
+<section class="carte">
+    <h2>Ajouter une ligne</h2>
+    {% if contrats %}
+    <form class="formulaire trois" method="post" action="/assurance-vie/lignes">
+        <div class="champ">
+            <label for="contrat">Contrat</label>
+            <select id="contrat" name="contrat_id" required>
+                {% for contrat in contrats %}
+                <option value="{{ contrat.id }}">{{ contrat.designation }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" placeholder="Fonds en euros" required>
+        </div>
+        <div class="champ">
+            <label for="type">Type de support</label>
+            <select id="type" name="type_support" required>
+                {% for cle, libelle in types_support.items() %}
+                <option value="{{ cle }}">{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="champ">
+            <label for="investi">Montant investi (€)</label>
+            <input id="investi" type="number" name="montant_investi" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="actuel">Montant actuel (€)</label>
+            <input id="actuel" type="number" name="montant_actuel" step="0.01" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="taux">Taux annuel (%, facultatif)</label>
+            <input id="taux" type="number" name="taux" step="0.01" min="0">
+        </div>
+        <button type="submit" class="btn bouton-ligne">Ajouter la ligne</button>
+    </form>
+    {% else %}
+    <p class="vide">Crée d'abord un contrat pour pouvoir y ajouter des lignes.</p>
+    {% endif %}
+</section>
+
+<section class="carte">
+    <h2>Ajouter un contrat</h2>
+    <form class="formulaire contrat" method="post" action="/assurance-vie/contrats">
+        <div class="champ">
+            <label for="nom-contrat">Nom du contrat</label>
+            <input id="nom-contrat" type="text" name="designation" placeholder="Linxea Spirit 2" required>
+        </div>
+        <div class="champ">
+            <label for="ouverture">Date d'ouverture</label>
+            <input id="ouverture" type="date" name="date_ouverture">
+        </div>
+        <button type="submit" class="btn">Ajouter</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/chart.umd.js"></script>
+<script src="/static/graphiques_assurance_vie.js"></script>
+{% endblock %}

@@ -235,6 +235,31 @@ tr.total-ligne td { font-weight: 700; color: var(--accent-texte); }
 }
 .formulaire-marge input { width: 180px; }
 
+/* ===== Livrets ===== */
+.formulaire.cinq { grid-template-columns: 2fr repeat(4, 1fr) auto; }
+td small { color: var(--texte-doux); }
+.completion { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+.reste { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--texte-doux); }
+
+.graphiques-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.graphiques-duo h3 { margin: 0 0 12px; font-size: 1rem; }
+.graphique-barres { position: relative; height: 300px; }
+
+.table-defilante { overflow-x: auto; }
+td.montant.positif { color: var(--accent-texte); font-weight: 600; }
+.valeur.positif { color: var(--accent-texte); }
+
+/* ===== Assurance vie ===== */
+.carte-entete { flex-wrap: wrap; }
+.formulaire.trois { grid-template-columns: repeat(3, 1fr); }
+.formulaire.contrat { grid-template-columns: 2fr 1fr auto; }
+.formulaire .bouton-ligne { grid-column: 1 / -1; justify-self: start; }
+.infos-contrat { margin: 4px 0 0; font-size: 0.9rem; color: var(--texte-doux); }
+.resume-contrat { margin: 0 0 16px; color: var(--texte-doux); }
+.resume-contrat strong { color: var(--texte); }
+.resume-contrat .positif { color: var(--accent-texte); }
+.resume-contrat .negatif { color: var(--danger); }
+
 /* ===== Page des catégories ===== */
 .ligne-categorie {
     display: flex;
@@ -300,4 +325,7 @@ tr.total-ligne td { font-weight: 700; color: var(--accent-texte); }
     .ligne-categorie { flex-wrap: wrap; }
     .graphique { width: 100%; max-width: 320px; margin: 0 auto; }
     tr.total-ligne { padding: 12px; border-radius: 12px; border-bottom: none; }
+    .formulaire.cinq { grid-template-columns: 1fr; }
+    .graphiques-duo { grid-template-columns: 1fr; }
+    .formulaire.trois, .formulaire.contrat { grid-template-columns: 1fr; }
 }
