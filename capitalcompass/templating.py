@@ -38,6 +38,12 @@ def anciennete(mois: int | None) -> str:
         parties.append(f"{reste} mois")
     return " ".join(parties)
 
+def nombre(valeur: float | None, decimales: int = 4) -> str:
+    if valeur is None:
+        return "—"
+    texte = f"{valeur:,.{decimales}f}".rstrip("0").rstrip(".")
+    return texte.replace(",", "\u202f").replace(".", ",")
+
 
 def url_avec_erreur(url: str, message: str) -> str:
     return f"{url}?{urlencode({'erreur': message})}"
@@ -47,3 +53,4 @@ templates.env.filters["euro"] = euro
 templates.env.filters["pourcent"] = pourcent
 templates.env.filters["date_fr"] = date_fr
 templates.env.filters["anciennete"] = anciennete
+templates.env.filters["nombre"] = nombre

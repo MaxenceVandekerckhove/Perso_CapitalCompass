@@ -259,6 +259,7 @@ td.montant.positif { color: var(--accent-texte); font-weight: 600; }
 .resume-contrat strong { color: var(--texte); }
 .resume-contrat .positif { color: var(--accent-texte); }
 .resume-contrat .negatif { color: var(--danger); }
+.titre .reste { font-weight: 400; }
 
 /* ===== Page des catégories ===== */
 .ligne-categorie {

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% set page_active = "pea" %}
+{% block titre %}PEA · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>PEA</h1>
+    <p>Suivi de tes positions : quantités, PRU, cours et bénéfices.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="totaux">
+    <div class="total principal">
+        <div class="libelle">Montant total</div>
+        <div class="valeur">{{ totaux.actuel|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Montant investi</div>
+        <div class="valeur">{{ totaux.investi|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Bénéfices</div>
+        <div class="valeur {{ 'negatif' if totaux.benefices < 0 else ('positif' if totaux.benefices > 0 else '') }}">{{ totaux.benefices|euro }}</div>
+        <div class="sous-valeur">{{ totaux.benefices_pct|pourcent }} du montant investi</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Ancienneté du PEA</div>
+        <div class="valeur">{{ ouverture.anciennete_mois|anciennete }}</div>
+        <div class="sous-valeur">
+            {% if ouverture.date_cinq_ans %}
+                {% if ouverture.cinq_ans_atteints %}5 ans atteints{% else %}5 ans le {{ ouverture.date_cinq_ans|date_fr }}{% endif %}
+            {% else %}
+                Date d'ouverture non renseignée
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="ligne-marge">
+    <details>
+        <summary>
+            Date d'ouverture : <strong>{{ ouverture.date_ouverture|date_fr }}</strong>
+            <span class="modifier">Modifier</span>
+        </summary>
+        <form class="formulaire-marge" method="post" action="/pea/ouverture">
+            <div class="champ">
+                <label for="ouverture">Date d'ouverture (1er versement)</label>
+                <input id="ouverture" type="date" name="date_ouverture" value="{{ ouverture.date_ouverture.isoformat() if ouverture.date_ouverture else '' }}">
+            </div>
+            <button type="submit" class="btn">Enregistrer</button>
+        </form>
+    </details>
+</div>
+
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Mes positions</h2>
+        {% if positions %}
+        <form method="post" action="/pea/actualiser">
+            <button type="submit" class="btn btn-secondaire btn-petit">Actualiser les cours</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if positions %}
+    <div class="table-defilante">
+    <table>
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th class="montant">Quantité</th>
+                <th class="montant">PRU</th>
+                <th class="montant">Cours</th>
+                <th class="montant">Investi</th>
+                <th class="montant">Actuel</th>
+                <th class="montant">Bénéfices</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for position in positions %}
+            <tr>
+                <td class="titre"><div>{{ position.designation }}<span class="reste">{{ position.ticker }}</span></div></td>
+                <td class="montant" data-label="Quantité">{{ position.quantite|nombre }}</td>
+                <td class="montant" data-label="PRU">{{ position.pru|euro }}</td>
+                <td class="montant" data-label="Cours"><div>{{ position.cours|euro }}<span class="reste">{{ position.date_cours|date_fr }}</span></div></td>
+                <td class="montant" data-label="Investi">{{ position.montant_investi|euro }}</td>
+                <td class="montant" data-label="Actuel">{{ position.montant_actuel|euro }}</td>
+                <td class="montant {{ 'negatif' if position.benefices < 0 else ('positif' if position.benefices > 0 else '') }}" data-label="Bénéfices">{{ position.benefices|euro }} <small>({{ position.benefices_pct|pourcent }})</small></td>
+                <td class="actions">
+                    <a class="btn btn-secondaire btn-petit" href="/pea/{{ position.id }}/modifier">Modifier</a>
+                    <form method="post" action="/pea/{{ position.id }}/supprimer"
+                          onsubmit="return confirm('Supprimer cette position ?');">
+                        <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="legende">Cours Yahoo Finance, mis à jour avec le bouton. Bénéfices : montant actuel moins montant investi.</p>
+    {% else %}
+    <p class="vide">Aucune position pour le moment. Ajoute la première ci-dessous.</p>
+    {% endif %}
+</section>
+
+{% if positions %}
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Graphiques</h2>
+        <button type="button" id="bouton-graphiques" class="btn btn-secondaire btn-petit" aria-expanded="false">Afficher les graphiques</button>
+    </div>
+    <div id="zone-graphiques" class="graphiques-duo" hidden>
+        <div>
+            <h3>Répartition par ligne</h3>
+            <div class="graphique-barres"><canvas id="canevas-repartition"></canvas></div>
+        </div>
+        <div>
+            <h3>Bénéfices par ligne</h3>
+            <div class="graphique-barres"><canvas id="canevas-benefices"></canvas></div>
+        </div>
+    </div>
+    <script id="donnees-pea" type="application/json">{{ graphiques|tojson }}</script>
+</section>
+{% endif %}
+
+<section class="carte">
+    <h2>Ajouter une position</h2>
+    <form class="formulaire trois" method="post" action="/pea">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" placeholder="MSCI World" required>
+        </div>
+        <div class="champ">
+            <label for="ticker">Ticker Yahoo</label>
+            <input id="ticker" type="text" name="ticker" placeholder="CW8.PA" required>
+        </div>
+        <div class="champ">
+            <label for="quantite">Quantité</label>
+            <input id="quantite" type="number" name="quantite" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="pru">PRU (€)</label>
+            <input id="pru" type="number" name="pru" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="cours">Cours (€, facultatif)</label>
+            <input id="cours" type="number" name="cours" step="any" min="0">
+        </div>
+        <button type="submit" class="btn bouton-ligne">Ajouter la position</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/chart.umd.js"></script>
+<script src="/static/graphiques_pea.js"></script>
+{% endblock %}

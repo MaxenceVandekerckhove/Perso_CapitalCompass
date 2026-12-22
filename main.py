@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from capitalcompass.database import Base, SessionLocal, engine
 import capitalcompass.models  # noqa: F401
-from capitalcompass.routes import assurance_vie, categories, depenses, epargne, livrets, revenus
+from capitalcompass.routes import assurance_vie, categories, depenses, epargne, livrets, pea, revenus
 from capitalcompass.services.categorie_service import CategorieService
 
 DOSSIER_STATIC = Path(__file__).resolve().parent / "capitalcompass" / "static"
@@ -23,6 +23,7 @@ app.include_router(depenses.router)
 app.include_router(epargne.router)
 app.include_router(livrets.router)
 app.include_router(assurance_vie.router)
+app.include_router(pea.router)
 app.include_router(categories.router)
 
 

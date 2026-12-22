@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set page_active = "pea" %}
+{% block titre %}Modifier une position · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier une position</h1>
+    <p>{{ position.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire colonne" method="post" action="/pea/{{ position.id }}/modifier">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" value="{{ position.designation }}" required>
+        </div>
+        <div class="champ">
+            <label for="ticker">Ticker Yahoo</label>
+            <input id="ticker" type="text" name="ticker" value="{{ position.ticker }}" required>
+        </div>
+        <div class="champ">
+            <label for="quantite">Quantité</label>
+            <input id="quantite" type="number" name="quantite" value="{{ position.quantite }}" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="pru">PRU (€)</label>
+            <input id="pru" type="number" name="pru" value="{{ position.pru }}" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="cours">Cours (€)</label>
+            <input id="cours" type="number" name="cours" value="{{ position.cours }}" step="any" min="0" required>
+        </div>
+        <div class="boutons">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/pea">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
