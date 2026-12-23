@@ -44,6 +44,18 @@ def nombre(valeur: float | None, decimales: int = 4) -> str:
     texte = f"{valeur:,.{decimales}f}".rstrip("0").rstrip(".")
     return texte.replace(",", "\u202f").replace(".", ",")
 
+def euro_precis(valeur: float | None) -> str:
+    if valeur is None:
+        return "—"
+    if valeur == 0 or abs(valeur) >= 1:
+        return euro(valeur)
+    if abs(valeur) >= 0.01:
+        decimales = 4
+    elif abs(valeur) >= 0.0001:
+        decimales = 6
+    else:
+        decimales = 8
+    return f"{valeur:.{decimales}f}".replace(".", ",") + "\u202f€"
 
 def url_avec_erreur(url: str, message: str) -> str:
     return f"{url}?{urlencode({'erreur': message})}"
@@ -54,3 +66,4 @@ templates.env.filters["pourcent"] = pourcent
 templates.env.filters["date_fr"] = date_fr
 templates.env.filters["anciennete"] = anciennete
 templates.env.filters["nombre"] = nombre
+templates.env.filters["euro_precis"] = euro_precis

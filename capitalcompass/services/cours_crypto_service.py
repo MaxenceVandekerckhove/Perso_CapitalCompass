@@ -4,7 +4,6 @@ URL_PRIX = "https://api.coingecko.com/api/v3/simple/price"
 
 
 class CoursCryptoService:
-    """Récupère les cours en euros via CoinGecko. Aucune erreur n'est levée : None = cours indisponible."""
 
     def cours_par_identifiant(self, identifiants: list[str]) -> dict[str, float | None]:
         uniques = sorted(set(identifiants))
@@ -16,9 +15,9 @@ class CoursCryptoService:
                 params={"ids": ",".join(uniques), "vs_currencies": "eur"},
                 timeout=10,
             )
-            reponse.raise_for_status()  # 429 = limite d'appels atteinte
+            reponse.raise_for_status()
             donnees = reponse.json()
-        except Exception:  # réseau coupé, limite atteinte, réponse inattendue...
+        except Exception:
             return {identifiant: None for identifiant in uniques}
 
         cours = {}

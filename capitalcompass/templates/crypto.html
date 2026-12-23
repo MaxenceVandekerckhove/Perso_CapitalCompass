@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% set page_active = "crypto" %}
+{% block titre %}Cryptomonnaies · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Cryptomonnaies</h1>
+    <p>Suivi de tes positions : quantités, PRU, cours et bénéfices.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="totaux">
+    <div class="total principal">
+        <div class="libelle">Montant total</div>
+        <div class="valeur">{{ totaux.actuel|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Montant investi</div>
+        <div class="valeur">{{ totaux.investi|euro }}</div>
+    </div>
+    <div class="total">
+        <div class="libelle">Bénéfices</div>
+        <div class="valeur {{ 'negatif' if totaux.benefices < 0 else ('positif' if totaux.benefices > 0 else '') }}">{{ totaux.benefices|euro }}</div>
+        <div class="sous-valeur">{{ totaux.benefices_pct|pourcent }} du montant investi</div>
+    </div>
+</section>
+
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Mes positions</h2>
+        {% if positions %}
+        <form method="post" action="/crypto/actualiser">
+            <button type="submit" class="btn btn-secondaire btn-petit">Actualiser les cours</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if positions %}
+    <div class="table-defilante">
+    <table>
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th class="montant">Quantité</th>
+                <th class="montant">Cours</th>
+                <th class="montant">Investi</th>
+                <th class="montant">Actuel</th>
+                <th class="montant">Bénéfices</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for position in positions %}
+            <tr>
+                <td class="titre"><div>{{ position.designation }}<span class="reste">{{ position.identifiant }}</span></div></td>
+                <td class="montant" data-label="Quantité">{{ position.quantite|nombre(8) }}</td>
+                <td class="montant" data-label="Cours"><div>{{ position.cours|euro_precis }}<span class="reste">{{ position.date_cours|date_fr }}</span></div></td>
+                <td class="montant" data-label="Investi">{{ position.montant_investi|euro }}</td>
+                <td class="montant" data-label="Actuel">{{ position.montant_actuel|euro }}</td>
+                <td class="montant {{ 'negatif' if position.benefices < 0 else ('positif' if position.benefices > 0 else '') }}" data-label="Bénéfices">{{ position.benefices|euro }} <small>({{ position.benefices_pct|pourcent }})</small></td>
+                <td class="actions">
+                    <a class="btn btn-petit" href="/crypto/{{ position.id }}/achat">Ajouter un achat</a>
+                    <a class="btn btn-secondaire btn-petit" href="/crypto/{{ position.id }}/modifier">Modifier</a>
+                    <form method="post" action="/crypto/{{ position.id }}/supprimer"
+                          onsubmit="return confirm('Supprimer cette position ?');">
+                        <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="legende">Cours CoinGecko, mis à jour avec le bouton. Bénéfices : montant actuel moins montant investi.</p>
+    {% else %}
+    <p class="vide">Aucune position pour le moment. Ajoute la première ci-dessous.</p>
+    {% endif %}
+</section>
+
+{% if positions %}
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Graphiques</h2>
+        <button type="button" id="bouton-graphiques" class="btn btn-secondaire btn-petit" aria-expanded="false">Afficher les graphiques</button>
+    </div>
+    <div id="zone-graphiques" class="graphiques-duo" hidden>
+        <div>
+            <h3>Répartition par ligne</h3>
+            <div class="graphique-barres"><canvas id="canevas-repartition"></canvas></div>
+        </div>
+        <div>
+            <h3>Bénéfices par ligne</h3>
+            <div class="graphique-barres"><canvas id="canevas-benefices"></canvas></div>
+        </div>
+    </div>
+    <script id="donnees-crypto" type="application/json">{{ graphiques|tojson }}</script>
+</section>
+{% endif %}
+
+<section class="carte">
+    <h2>Ajouter une position</h2>
+    <form class="formulaire trois" method="post" action="/crypto">
+        <div class="champ">
+            <label for="designation">Désignation</label>
+            <input id="designation" type="text" name="designation" placeholder="Bitcoin" required>
+        </div>
+        <div class="champ">
+            <label for="identifiant">Identifiant CoinGecko</label>
+            <input id="identifiant" type="text" name="identifiant" placeholder="bitcoin" required>
+        </div>
+        <div class="champ">
+            <label for="quantite">Quantité</label>
+            <input id="quantite" type="number" name="quantite" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="investi">Montant investi (€)</label>
+            <input id="investi" type="number" name="investi" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="cours">Cours (€, facultatif)</label>
+            <input id="cours" type="number" name="cours" step="any" min="0">
+        </div>
+        <button type="submit" class="btn bouton-ligne">Ajouter la position</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/chart.umd.js"></script>
+<script src="/static/graphiques_crypto.js"></script>
+{% endblock %}

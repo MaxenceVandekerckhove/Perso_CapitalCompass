@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set page_active = "crypto" %}
+{% block titre %}Ajouter un achat · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Ajouter un achat</h1>
+    <p>{{ position.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <p class="legende">Détenu : {{ position.quantite|nombre(8) }} · Investi : {{ position.montant_investi|euro }}</p>
+    <form class="formulaire colonne" method="post" action="/crypto/{{ position.id }}/achat">
+        <div class="champ">
+            <label for="montant">Montant versé (€)</label>
+            <input id="montant" type="number" name="montant" step="any" min="0" required>
+        </div>
+        <div class="champ">
+            <label for="quantite">Quantité reçue</label>
+            <input id="quantite" type="number" name="quantite" step="any" min="0" required>
+        </div>
+        <div class="boutons">
+            <button type="submit" class="btn">Ajouter</button>
+            <a class="btn btn-secondaire" href="/crypto">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
