@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set page_active = "objectifs" %}
+{% block titre %}Objectifs · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Objectifs</h1>
+    <p>Tes projets, classés par priorité.</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+{% if suivis %}
+<div class="objectifs">
+    {% for suivi in suivis %}
+    {% set objectif = suivi.objectif %}
+    <article class="carte objectif">
+        <div class="carte-entete">
+            <h2>{{ objectif.designation }}</h2>
+            <span class="pastille priorite-{{ objectif.priorite }}">Priorité {{ objectif.priorite_libelle|lower }}</span>
+        </div>
+        <p class="infos-contrat">{{ objectif.horizon_libelle }} · {{ suivi.support.libelle if suivi.support else "Support à choisir" }}</p>
+
+        <p class="objectif-montants"><strong>{{ suivi.montant_actuel|euro }}</strong> sur {{ objectif.montant_cible|euro }}</p>
+        <div class="completion">
+            <div class="barre large"><span style="width: {{ '%.1f'|format([suivi.progression, 100]|min) }}%"></span></div>
+            <span class="part-valeur">{{ suivi.progression|pourcent }}</span>
+        </div>
+        <span class="reste">{{ "Objectif atteint" if suivi.atteint else "Reste " ~ (suivi.reste|euro) }}</span>
+
+        {% for libelle, texte in [("Bénéfices", objectif.benefices), ("Pertes / Risques", objectif.risques), ("Qualité d'investissement", objectif.qualite)] %}
+        {% if texte %}
+        <h3>{{ libelle }}</h3>
+        <ul>
+            {% for point in texte.splitlines() %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% endfor %}
+
+        <div class="boutons objectif-actions">
+            <a class="btn btn-secondaire btn-petit" href="/objectifs/{{ objectif.id }}/modifier">Modifier</a>
+            <form method="post" action="/objectifs/{{ objectif.id }}/supprimer"
+                  onsubmit="return confirm('Supprimer cet objectif ?');">
+                <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="carte">
+    <p class="vide">Aucun objectif pour le moment. Ajoute le premier ci-dessous.</p>
+</section>
+{% endif %}
+
+<section class="carte">
+    <h2>Ajouter un objectif</h2>
+    <form class="formulaire objectif-formulaire" method="post" action="/objectifs">
+        {% with objectif = none %}{% include "objectif_champs.html" %}{% endwith %}
+        <button type="submit" class="btn bouton-ligne">Ajouter</button>
+    </form>
+</section>
+{% endblock %}

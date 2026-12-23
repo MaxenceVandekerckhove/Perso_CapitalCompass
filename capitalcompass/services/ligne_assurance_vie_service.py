@@ -1,10 +1,17 @@
 from capitalcompass.models import ContratAssuranceVie, LigneAssuranceVie
 from capitalcompass.models.ligne_assurance_vie import TYPES_SUPPORT
+from capitalcompass.services.objectif_service import ObjectifService
 from capitalcompass.services.support_service import SupportService
 
 
 class LigneAssuranceVieService(SupportService):
     modele = LigneAssuranceVie
+
+    def supprimer(self, support_id: int) -> bool:
+        supprime = super().supprimer(support_id)
+        if supprime:
+            ObjectifService(self.session).detacher_support(f"assurance_vie:{support_id}")
+        return supprime
 
     def totaux(self) -> dict[str, float | None]:
         totaux = super().totaux()

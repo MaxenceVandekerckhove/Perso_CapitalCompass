@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#059669">
     <title>{% block titre %}Capital Compass{% endblock %}</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/style.css?v=2">
     <script src="/static/apercu.js" defer></script>
 </head>
 <body>
 {% set onglets = [
     ("dashboard", "Dashboard", None),
-    ("objectifs", "Objectifs", None),
+    ("objectifs", "Objectifs", "/objectifs"),
     ("strategie", "Stratégie", None),
     ("depenses", "Dépenses", "/depenses"),
     ("revenus", "Revenus", "/revenus"),

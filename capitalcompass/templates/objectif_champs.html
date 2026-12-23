@@ -1,0 +1,46 @@
+{# Champs communs à l'ajout et à la modification ; "objectif" est absent à l'ajout #}
+<div class="champ large">
+    <label for="designation">Définition</label>
+    <input id="designation" type="text" name="designation" value="{{ objectif.designation if objectif }}" placeholder="Apport immobilier" required>
+</div>
+<div class="champ">
+    <label for="horizon">Horizon</label>
+    <select id="horizon" name="horizon" required>
+        {% for cle, libelle in horizons.items() %}
+        <option value="{{ cle }}" {{ 'selected' if objectif and objectif.horizon == cle }}>{{ libelle }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="champ">
+    <label for="cible">Montant cible (€)</label>
+    <input id="cible" type="number" name="montant_cible" value="{{ objectif.montant_cible if objectif }}" step="0.01" min="0.01" required>
+</div>
+<div class="champ">
+    <label for="support">Support</label>
+    <select id="support" name="support" required>
+        <option value="">Choisir</option>
+        {% for groupe in supports|map(attribute="groupe")|unique %}
+        <optgroup label="{{ groupe }}">
+            {% for option in supports if option.groupe == groupe %}
+            <option value="{{ option.code }}" {{ 'selected' if objectif and objectif.support == option.code }}>{{ option.libelle }}</option>
+            {% endfor %}
+        </optgroup>
+        {% endfor %}
+    </select>
+</div>
+<div class="champ">
+    <label for="priorite">Priorité</label>
+    <select id="priorite" name="priorite" required>
+        {% for cle, libelle in priorites.items() %}
+        <option value="{{ cle }}" {{ 'selected' if (objectif.priorite if objectif else 'moyenne') == cle }}>{{ libelle }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="zones-texte large">
+    {% for nom, libelle in [("benefices", "Bénéfices"), ("risques", "Pertes / Risques"), ("qualite", "Qualité d'investissement")] %}
+    <div class="champ">
+        <label for="{{ nom }}">{{ libelle }}</label>
+        <textarea id="{{ nom }}" name="{{ nom }}" rows="10" placeholder="Un point par ligne">{{ objectif[nom] if objectif }}</textarea>
+    </div>
+    {% endfor %}
+</div>

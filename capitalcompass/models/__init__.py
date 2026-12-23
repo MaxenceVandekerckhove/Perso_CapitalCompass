@@ -3,6 +3,7 @@ from capitalcompass.models.contrat_assurance_vie import ContratAssuranceVie
 from capitalcompass.models.depense import Depense
 from capitalcompass.models.ligne_assurance_vie import LigneAssuranceVie
 from capitalcompass.models.livret import Livret
+from capitalcompass.models.objectif import Objectif
 from capitalcompass.models.parametre import Parametre
 from capitalcompass.models.position_crypto import PositionCrypto
 from capitalcompass.models.position_pea import PositionPea

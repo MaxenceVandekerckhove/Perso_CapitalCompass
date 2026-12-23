@@ -276,6 +276,32 @@ td.montant.positif { color: var(--accent-texte); font-weight: 600; }
 .ajout-categorie { display: flex; gap: 8px; margin-top: 16px; }
 .ajout-categorie input[type="text"] { flex: 1; min-width: 0; }
 
+/* ===== Objectifs ===== */
+.objectifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px; }
+.carte.objectif { display: flex; flex-direction: column; margin-bottom: 0; }
+.objectif .carte-entete { margin-bottom: 0; }
+.objectif h3 { margin: 16px 0 4px; font-size: 0.9rem; color: var(--texte-doux); }
+.objectif ul { margin: 0; padding-left: 20px; }
+.objectif-montants { margin: 16px 0 8px; }
+.objectif-montants strong { font-size: 1.4rem; }
+.objectif-actions { margin-top: auto; padding-top: 16px; justify-content: flex-end; }
+.pastille.priorite-faible, .pastille.priorite-moyenne { background: var(--fond); color: var(--texte-doux); }
+.pastille.priorite-extreme { background: var(--accent); color: #fff; }
+.formulaire.objectif-formulaire { grid-template-columns: repeat(4, 1fr); }
+.objectif-formulaire .large { grid-column: 1 / -1; }
+.zones-texte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+    resize: vertical;
+}
+textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
 /* ===== Mobile : menu en bas, tableaux en cartes ===== */
 @media (max-width: 768px) {
     .app { flex-direction: column; }
@@ -328,5 +354,6 @@ td.montant.positif { color: var(--accent-texte); font-weight: 600; }
     tr.total-ligne { padding: 12px; border-radius: 12px; border-bottom: none; }
     .formulaire.cinq { grid-template-columns: 1fr; }
     .graphiques-duo { grid-template-columns: 1fr; }
-    .formulaire.trois, .formulaire.contrat { grid-template-columns: 1fr; }
+    .formulaire.trois, .formulaire.contrat, .formulaire.objectif-formulaire { grid-template-columns: 1fr; }
+    .objectifs, .zones-texte { grid-template-columns: 1fr; }
 }

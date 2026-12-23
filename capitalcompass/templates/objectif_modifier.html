@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set page_active = "objectifs" %}
+{% block titre %}Modifier un objectif · Capital Compass{% endblock %}
+
+{% block contenu %}
+<div class="entete">
+    <h1>Modifier un objectif</h1>
+    <p>{{ objectif.designation }}</p>
+</div>
+
+{% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+
+<section class="carte">
+    <form class="formulaire objectif-formulaire" method="post" action="/objectifs/{{ objectif.id }}/modifier">
+        {% include "objectif_champs.html" %}
+        <div class="boutons large">
+            <button type="submit" class="btn">Enregistrer</button>
+            <a class="btn btn-secondaire" href="/objectifs">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

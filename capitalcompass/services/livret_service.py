@@ -1,9 +1,16 @@
 from capitalcompass.models import Livret
+from capitalcompass.services.objectif_service import ObjectifService
 from capitalcompass.services.support_service import SupportService
 
 
 class LivretService(SupportService):
     modele = Livret
+
+    def supprimer(self, support_id: int) -> bool:
+        supprime = super().supprimer(support_id)
+        if supprime:
+            ObjectifService(self.session).detacher_support(f"livret:{support_id}")
+        return supprime
 
     def totaux(self) -> dict[str, float | None]:
         totaux = super().totaux()
