@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const positions = JSON.parse(source.textContent);
     const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
     const pourcent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+    const VERT = "#059669";
+    const ROUGE = "#dc2626";
+
     const cle = "graphiques-pea";
     let crees = false;
 
@@ -51,7 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 labels: noms,
                 datasets: [{
                     data: positions.map((p) => p.benefices),
-                    backgroundColor: couleurs,
+                    backgroundColor: positions.map((p) => (p.benefices < 0 ? ROUGE : VERT)),
                     borderRadius: 6,
                 }],
             },
